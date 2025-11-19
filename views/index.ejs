@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+        .btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        .btn-delete {
+            background: #e74c3c;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        .btn-edit {
+            background: #3498db;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-right: 8px;
+        }
+        .todo-item {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #667eea;
+        }
+        .todo-item.completed {
+            opacity: 0.6;
+            border-left-color: #2ecc71;
+        }
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: #7f8c8d;
+        }
+        .todo-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .todo-text { font-size: 18px; color: #2c3e50; }
+        .todo-actions { display: flex; gap: 10px; align-items: center; }
+        .checkbox { width: 24px; height: 24px; cursor: pointer; }
+        .priority-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-left: 10px;
+        }
+        .priority-high { background: #fee; color: #e74c3c; }
+        .priority-medium { background: #fef3e0; color: #f39c12; }
+        .priority-low { background: #e8f8f5; color: #16a085; }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #95a5a6;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .stat-item { text-align: center; }
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 My To-Do List</h1>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number"><%= todos.length %></div>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number"><%= todos.filter(t => !t.completed).length %></div>
+                <div class="stat-label">Active</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number"><%= todos.filter(t => t.completed).length %></div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 25px;">
+            <a href="/create" class="btn">➕ Add New Task</a>
+        </div>
+
+        <% if (todos.length === 0) { %>
+            <div class="empty-state">
+                <h2>No tasks yet!</h2>
+                <p>Click "Add New Task" to get started</p>
+            </div>
+        <% } else { %>
+            <% todos.forEach(todo => { %>
+                <div class="todo-item <%= todo.completed ? 'completed' : '' %>">
+                    <div class="todo-content">
+                        <form action="/toggle/<%= todo.id %>" method="POST" style="margin: 0;">
+                            <input type="checkbox" class="checkbox" 
+                                   <%= todo.completed ? 'checked' : '' %> 
+                                   onchange="this.form.submit()">
+                        </form>
+                        <div>
+                            <span class="todo-text"><%= todo.task %></span>
+                            <span class="priority-badge priority-<%= todo.priority %>">
+                                <%= todo.priority %>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="todo-actions">
+                        <a href="/edit/<%= todo.id %>" class="btn btn-edit">✏️ Edit</a>
+                        <form action="/delete/<%= todo.id %>" method="POST" style="margin: 0;">
+                            <button type="submit" class="btn btn-delete" 
+                                    onclick="return confirm('Delete this task?')">
+                                🗑️ Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            <% }); %>
+        <% } %>
+    </div>
+</body>
+</html>
